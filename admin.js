@@ -11,7 +11,33 @@ document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb&&!setupClient())return;msg('loginMsg','লগইন হচ্ছে...');const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('loginMsg',error.message);return;}showApp(data.user);});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload();});
 $('saveConfig').addEventListener('click',()=>{localStorage.setItem('ward4_sb_url',$('sbUrl').value.trim());localStorage.setItem('ward4_sb_key',$('sbKey').value.trim());location.reload();});
-const c=cfg();$('sbUrl').value=c.url;$('sbKey').value=c.key;
+const const c=cfg();
+$('sbUrl').value=c.url;
+$('sbKey').value=c.key;
+
+$('setupSbUrl').value=c.url;
+$('setupSbKey').value=c.key;
+
+$('setupSaveConfig').addEventListener('click',()=>{
+ const url=$('setupSbUrl').value.trim();
+ const key=$('setupSbKey').value.trim();
+
+ if(!url||!key){
+  $('setupMsg').textContent='Project URL ও Publishable Key দুটোই দিতে হবে।';
+  return;
+ }
+
+ if(!/^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(url)){
+  $('setupMsg').textContent='সঠিক Supabase Project URL দিন।';
+  return;
+ }
+
+ localStorage.setItem('ward4_sb_url',url);
+ localStorage.setItem('ward4_sb_key',key);
+
+ $('setupMsg').textContent='সেটিংস সংরক্ষিত হয়েছে। পেজ রিলোড হচ্ছে...';
+ setTimeout(()=>location.reload(),500);
+});;
 async function loadContent(){const {data,error}=await sb.from('site_content').select('*').order('updated_at',{ascending:false});if(error){$('contentRows').innerHTML='<tr><td colspan="4">ডেটাবেজ প্রস্তুত নয়: '+esc(error.message)+'</td></tr>';return;}$('contentRows').innerHTML=(data||[]).map(x=>`<tr><td>${esc(x.content_type)}</td><td>${esc(x.title)}</td><td class="status">${x.is_published?'প্রকাশিত':'খসড়া'}</td><td><button data-edit="${x.id}">সম্পাদনা</button><button data-del="${x.id}">মুছুন</button></td></tr>`).join('')||'<tr><td colspan="4">কোনো কনটেন্ট নেই</td></tr>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editContent(data.find(x=>x.id===b.dataset.edit)));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteContent(b.dataset.del));}
 function editContent(x){$('contentId').value=x.id;$('contentType').value=x.content_type;$('contentTitle').value=x.title;$('contentBody').value=x.body||'';$('contentUrl').value=x.media_url||'';$('contentPublished').value=String(x.is_published);window.scrollTo({top:0,behavior:'smooth'});}
 $('clearContent').onclick=()=>{$('contentForm').reset();$('contentId').value='';};
