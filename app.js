@@ -99,28 +99,45 @@ function renderCandidate(item) {
 
 // ইশতেহার ও প্রতিশ্রুতি
 function renderCards(items) {
-  const container = document.querySelector('#manifesto .cards');
-  if (!container) return;
 
-  container.replaceChildren();
+function renderCandidate(item) {
+  const section = document.getElementById('candidate');
+  const profile = section?.querySelector('.profile');
+  if (!profile) return;
 
-  if (!items.length) {
-    showMessage(container, 'এখনো কোনো ইশতেহার বা প্রতিশ্রুতি প্রকাশ করা হয়নি।');
-    return;
+  // আগে থেকে থাকা ছবির জায়গাটি খুঁজে বের করা
+  let photo = profile.querySelector('.photo-placeholder');
+
+  if (!photo) {
+    photo = document.createElement('div');
+    photo.className = 'photo-placeholder';
+    profile.prepend(photo);
   }
 
-  items.forEach((item, index) => {
-    const card = makeElement('article', 'card');
-    card.appendChild(makeElement('span', '', String(index + 1).padStart(2, '0')));
-    card.appendChild(makeElement('h3', '', item.title || 'শিরোনাম নেই'));
+  const imageUrl = safeUrl(item.media_url);
 
-    const body = makeElement('p', '', item.body || '');
-    body.style.whiteSpace = 'pre-line';
-    card.appendChild(body);
+  if (imageUrl) {
+    const img = document.createElement('img');
+    img.src = imageUrl;
+    img.alt = item.title || 'প্রার্থী মোঃ হানিফ সওদাগর';
+    img.style.width = '100%';
+    img.style.height = '100%';
+    img.style.objectFit = 'cover';
+    photo.replaceChildren(img);
+  }
 
-    container.appendChild(card);
-  });
+  // প্রার্থীর নাম ও পরিচিতি আপডেট
+  const details = profile.querySelector('div:not(.photo-placeholder)');
+
+  if (details) {
+    const heading = details.querySelector('h3');
+    const body = details.querySelector('p');
+
+    if (heading) heading.textContent = item.title || 'প্রার্থী পরিচিতি';
+    if (body) body.textContent = item.body || '';
+  }
 }
+
 
 // নির্বাচনী নোটিশ
 function renderNotices(items) {
