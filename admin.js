@@ -11,7 +11,7 @@ document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb&&!setupClient())return;msg('loginMsg','লগইন হচ্ছে...');const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('loginMsg',error.message);return;}showApp(data.user);});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.reload();});
 $('saveConfig').addEventListener('click',()=>{localStorage.setItem('ward4_sb_url',$('sbUrl').value.trim());localStorage.setItem('ward4_sb_key',$('sbKey').value.trim());location.reload();});
-const const c=cfg();
+const c=cfg();
 $('sbUrl').value=c.url;
 $('sbKey').value=c.key;
 
