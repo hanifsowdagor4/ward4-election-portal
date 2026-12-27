@@ -1,22 +1,43 @@
+
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>অ্যাডমিন প্যানেল | ৪নং ওয়ার্ড</title>
 <link rel="stylesheet" href="admin.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
 <div id="setupNotice" class="setup hidden"></div>
+
 <div id="loginView" class="login-wrap">
  <form id="loginForm" class="login-card">
-  <div class="logo">৪</div><h1>অ্যাডমিন লগইন</h1><p>৪নং ওয়ার্ড নির্বাচনী তথ্যকেন্দ্র</p>
+  <div class="logo">৪</div>
+  <h1>অ্যাডমিন লগইন</h1>
+  <p>৪নং ওয়ার্ড নির্বাচনী তথ্যকেন্দ্র</p>
   <label>ইমেইল<input id="email" type="email" required autocomplete="username"></label>
   <label>পাসওয়ার্ড<input id="password" type="password" required autocomplete="current-password"></label>
-  <button>নিরাপদে লগইন</button><small id="loginMsg"></small>
+  <button>নিরাপদে লগইন</button>
+  <small id="loginMsg"></small>
   <a href="index.html">← পাবলিক ওয়েবসাইটে ফিরুন</a>
  </form>
+
+ <div class="login-card">
+  <h3>প্রাথমিক Supabase সেটআপ</h3>
+  <p>প্রথমবার সংযোগের জন্য নিচের তথ্য দিন।</p>
+  <label>Project URL
+   <input id="setupSbUrl" type="url" placeholder="https://xxxx.supabase.co">
+  </label>
+  <label>Publishable Key
+   <textarea id="setupSbKey" rows="3" placeholder="sb_publishable_..."></textarea>
+  </label>
+  <button type="button" id="setupSaveConfig">সেটিংস সংরক্ষণ করুন</button>
+  <small id="setupMsg"></small>
+ </div>
 </div>
+
 <div id="appView" class="app hidden">
  <aside class="sidebar">
   <div class="side-brand"><b>৪নং ওয়ার্ড</b><small>অ্যাডমিন কন্ট্রোল</small></div>
@@ -27,36 +48,128 @@
   <button class="navitem" data-page="admins" id="adminsNav">♙　অ্যাডমিন ব্যবস্থাপনা</button>
   <button class="navitem" data-page="backup">⇩　ডেটা এক্সপোর্ট</button>
   <button class="navitem" data-page="settings">⚙　সেটআপ ও নিরাপত্তা</button>
-  <div class="side-bottom"><span id="whoami"></span><button id="logoutBtn" class="logout">লগআউট</button></div>
+  <div class="side-bottom">
+   <span id="whoami"></span>
+   <button id="logoutBtn" class="logout">লগআউট</button>
+  </div>
  </aside>
+
  <main class="main">
-  <header><div><small>৫নং আমজাদহাট ইউনিয়ন · ফেনী</small><h2 id="pageTitle">ড্যাশবোর্ড</h2></div><span class="secure">● নিরাপদ সেশন</span></header>
+  <header>
+   <div><small>৫নং আমজাদহাট ইউনিয়ন · ফেনী</small><h2 id="pageTitle">ড্যাশবোর্ড</h2></div>
+   <span class="secure">● নিরাপদ সেশন</span>
+  </header>
+
   <section id="page-overview" class="page">
    <div class="welcome"><h3>স্বাগতম</h3><p>এখান থেকে আপনার অনুমোদিত ওয়েবসাইটের তথ্য ও প্রকাশনা পরিচালনা করুন।</p></div>
-   <div class="metrics"><div><b id="countContent">—</b><span>কনটেন্ট আইটেম</span></div><div><b id="countFeedback">—</b><span>অপেক্ষমাণ মতামত</span></div><div><b id="countVoters">—</b><span>সুরক্ষিত ভোটার রেকর্ড</span></div><div><b id="countAdmins">—</b><span>অ্যাডমিন</span></div></div>
-   <div class="panel"><h3>দ্রুত কাজ</h3><div class="quick"><button data-go="content">কনটেন্ট যোগ/সম্পাদনা</button><button data-go="feedback">জনমত পর্যালোচনা</button><button data-go="backup">ডেটা ডাউনলোড</button></div></div>
-   <p class="note">নোট: এই অ্যাডমিন প্যানেল Supabase ব্যাকএন্ডের সঙ্গে সংযুক্ত হলে কাজ করবে। শুধু ব্রাউজারের লোকাল স্টোরেজে সংরক্ষিত ডেমো ডেটা ব্যবহার করা হচ্ছে না।</p>
+   <div class="metrics">
+    <div><b id="countContent">—</b><span>কনটেন্ট আইটেম</span></div>
+    <div><b id="countFeedback">—</b><span>অপেক্ষমাণ মতামত</span></div>
+    <div><b id="countVoters">—</b><span>সুরক্ষিত ভোটার রেকর্ড</span></div>
+    <div><b id="countAdmins">—</b><span>অ্যাডমিন</span></div>
+   </div>
+   <div class="panel">
+    <h3>দ্রুত কাজ</h3>
+    <div class="quick">
+     <button data-go="content">কনটেন্ট যোগ/সম্পাদনা</button>
+     <button data-go="feedback">জনমত পর্যালোচনা</button>
+     <button data-go="backup">ডেটা ডাউনলোড</button>
+    </div>
+   </div>
+   <p class="note">এই অ্যাডমিন প্যানেল Supabase ব্যাকএন্ডের সঙ্গে সংযুক্ত হলে কাজ করবে।</p>
   </section>
+
   <section id="page-content" class="page hidden">
-   <div class="panel"><h3>নতুন কনটেন্ট / তথ্য সম্পাদনা</h3>
+   <div class="panel">
+    <h3>নতুন কনটেন্ট / তথ্য সম্পাদনা</h3>
     <form id="contentForm" class="formgrid">
      <input type="hidden" id="contentId">
-     <label>বিভাগ<select id="contentType"><option value="candidate">প্রার্থীর প্রোফাইল</option><option value="manifesto">ইশতেহার</option><option value="promise">প্রতিশ্রুতি</option><option value="notice">নোটিশ</option><option value="gallery">ছবি/ভিডিও আর্কাইভ</option><option value="campaign_material">প্রচারসামগ্রী</option></select></label>
+     <label>বিভাগ<select id="contentType">
+      <option value="candidate">প্রার্থীর প্রোফাইল</option>
+      <option value="manifesto">ইশতেহার</option>
+      <option value="promise">প্রতিশ্রুতি</option>
+      <option value="notice">নোটিশ</option>
+      <option value="gallery">ছবি/ভিডিও আর্কাইভ</option>
+      <option value="campaign_material">প্রচারসামগ্রী</option>
+     </select></label>
      <label>শিরোনাম<input id="contentTitle" required maxlength="180"></label>
      <label class="full">বিবরণ<textarea id="contentBody" rows="5"></textarea></label>
      <label class="full">ফাইল/মিডিয়ার URL (ঐচ্ছিক)<input id="contentUrl" type="url" placeholder="https://..."></label>
-     <label>প্রকাশের অবস্থা<select id="contentPublished"><option value="false">খসড়া</option><option value="true">প্রকাশিত</option></select></label>
-     <div class="form-actions"><button type="submit">সংরক্ষণ করুন</button><button type="button" class="secondary" id="clearContent">ফর্ম খালি করুন</button></div>
+     <label>প্রকাশের অবস্থা<select id="contentPublished">
+      <option value="false">খসড়া</option>
+      <option value="true">প্রকাশিত</option>
+     </select></label>
+     <div class="form-actions">
+      <button type="submit">সংরক্ষণ করুন</button>
+      <button type="button" class="secondary" id="clearContent">ফর্ম খালি করুন</button>
+     </div>
     </form>
    </div>
-   <div class="panel"><h3>সংরক্ষিত কনটেন্ট</h3><div class="tablewrap"><table><thead><tr><th>বিভাগ</th><th>শিরোনাম</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody id="contentRows"></tbody></table></div></div>
+   <div class="panel">
+    <h3>সংরক্ষিত কনটেন্ট</h3>
+    <div class="tablewrap"><table>
+     <thead><tr><th>বিভাগ</th><th>শিরোনাম</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+     <tbody id="contentRows"></tbody>
+    </table></div>
+   </div>
   </section>
-  <section id="page-feedback" class="page hidden"><div class="panel"><h3>জনগণের মতামত</h3><p class="muted">প্রকাশের আগে প্রতিটি মতামত যাচাই করুন। ব্যক্তিগত/সংবেদনশীল তথ্য প্রকাশ করবেন না।</p><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>নাম</th><th>মতামত</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead><tbody id="feedbackRows"></tbody></table></div></div></section>
-  <section id="page-voters" class="page hidden"><div class="panel"><h3>সুরক্ষিত ভোটার নথি</h3><p>এই অংশটি কেবল আইনগতভাবে অনুমোদিত ও প্রয়োজনীয় প্রশাসনিক ব্যবহারের জন্য। ব্যক্তিগত ভোটার তথ্য প্রকাশ্য সাইটে দেখানো বা প্রচার-টার্গেটিংয়ের জন্য ব্যবহার করা যাবে না।</p><div class="warning">ভোটার তালিকার ফাইল আপলোড/দেখার ফিচার এই সংস্করণে ইচ্ছাকৃতভাবে সক্রিয় করা হয়নি। আগে তথ্য ব্যবহারের বৈধতা, অনুমোদন, ন্যূনতম ডেটা, অ্যাক্সেস লগ ও retention policy নিশ্চিত করতে হবে।</div></div></section>
-  <section id="page-admins" class="page hidden"><div class="panel"><h3>অ্যাডমিন ব্যবস্থাপনা</h3><p>নতুন অ্যাডমিনকে আগে Supabase Authentication থেকে আমন্ত্রণ/তৈরি করুন। এরপর তার User UUID ও ভূমিকা এখানে নয়, Supabase SQL Editor-এ Super Admin দ্বারা নির্ধারণ করতে হবে।</p><div class="warning">শুধু Super Admin অন্য অ্যাডমিনের ভূমিকা বদলাতে পারবেন। Editor কনটেন্ট পরিচালনা করতে পারবেন, কিন্তু অ্যাডমিন নিয়োগ বা নিরাপত্তা সেটিংস বদলাতে পারবেন না।</div><div class="tablewrap"><table><thead><tr><th>ইমেইল</th><th>ভূমিকা</th><th>ব্যবহারকারী ID</th></tr></thead><tbody id="adminRows"></tbody></table></div></div></section>
-  <section id="page-backup" class="page hidden"><div class="panel"><h3>ডেটা ডাউনলোড ও ব্যাকআপ</h3><p>নিচের বাটনগুলো কনটেন্ট, মতামত এবং অ্যাডমিন তালিকার JSON এক্সপোর্ট করবে। ভোটার ব্যক্তিগত তথ্য এই এক্সপোর্টে অন্তর্ভুক্ত নয়।</p><div class="quick"><button id="exportBtn">অনুমোদিত ডেটা JSON ডাউনলোড</button><button id="csvBtn">কনটেন্ট CSV ডাউনলোড</button></div><p class="note">Supabase-এর নিয়মিত ব্যাকআপ ও restore সুবিধা আপনার প্রকল্পের প্ল্যানের ওপর নির্ভরশীল। ফ্রি প্ল্যানে নিজস্ব export নিয়মিত ডাউনলোড করে নিরাপদ স্থানে রাখুন।</p></div></section>
-  <section id="page-settings" class="page hidden"><div class="panel"><h3>Supabase সংযোগ ও নিরাপত্তা</h3><p>প্রজেক্ট URL এবং anon/publishable key এই ব্রাউজার অ্যাপে বসাতে হবে। Service-role key কখনো এখানে বা GitHub-এ দেবেন না।</p><label>Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label><label>Anon / Publishable key<textarea id="sbKey" rows="3" placeholder="sb_publishable_... অথবা anon key"></textarea></label><button id="saveConfig">সংযোগ সেটিংস সংরক্ষণ ও রিলোড</button><p class="note">এই সেটিংস ব্রাউজারের localStorage-এ থাকবে। Supabase RLS-ই প্রকৃত নিরাপত্তা নিয়ন্ত্রণ করবে।</p><a href="schema.sql" target="_blank">ডেটাবেজ SQL স্কিমা খুলুন</a></div></section>
+
+  <section id="page-feedback" class="page hidden">
+   <div class="panel">
+    <h3>জনগণের মতামত</h3>
+    <p class="muted">প্রকাশের আগে প্রতিটি মতামত যাচাই করুন। ব্যক্তিগত/সংবেদনশীল তথ্য প্রকাশ করবেন না।</p>
+    <div class="tablewrap"><table>
+     <thead><tr><th>তারিখ</th><th>নাম</th><th>মতামত</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+     <tbody id="feedbackRows"></tbody>
+    </table></div>
+   </div>
+  </section>
+
+  <section id="page-voters" class="page hidden">
+   <div class="panel">
+    <h3>সুরক্ষিত ভোটার নথি</h3>
+    <p>এই অংশটি কেবল আইনগতভাবে অনুমোদিত ও প্রয়োজনীয় প্রশাসনিক ব্যবহারের জন্য। ব্যক্তিগত ভোটার তথ্য প্রকাশ্য সাইটে দেখানো বা প্রচার-টার্গেটিংয়ের জন্য ব্যবহার করা যাবে না।</p>
+    <div class="warning">ভোটার তালিকার ফাইল আপলোড/দেখার ফিচার এই সংস্করণে সক্রিয় করা হয়নি।</div>
+   </div>
+  </section>
+
+  <section id="page-admins" class="page hidden">
+   <div class="panel">
+    <h3>অ্যাডমিন ব্যবস্থাপনা</h3>
+    <p>নতুন অ্যাডমিনকে আগে Supabase Authentication থেকে তৈরি করুন। এরপর তার User UUID ও ভূমিকা Super Admin দ্বারা নির্ধারণ করতে হবে।</p>
+    <div class="warning">শুধু Super Admin অন্য অ্যাডমিনের ভূমিকা বদলাতে পারবেন।</div>
+    <div class="tablewrap"><table>
+     <thead><tr><th>নাম</th><th>ভূমিকা</th><th>ব্যবহারকারী ID</th></tr></thead>
+     <tbody id="adminRows"></tbody>
+    </table></div>
+   </div>
+  </section>
+
+  <section id="page-backup" class="page hidden">
+   <div class="panel">
+    <h3>ডেটা ডাউনলোড ও ব্যাকআপ</h3>
+    <p>কনটেন্ট, মতামত এবং অ্যাডমিন তালিকার JSON এক্সপোর্ট করা যাবে। ভোটার ব্যক্তিগত তথ্য এই এক্সপোর্টে অন্তর্ভুক্ত নয়।</p>
+    <div class="quick">
+     <button id="exportBtn">অনুমোদিত ডেটা JSON ডাউনলোড</button>
+     <button id="csvBtn">কনটেন্ট CSV ডাউনলোড</button>
+    </div>
+   </div>
+  </section>
+
+  <section id="page-settings" class="page hidden">
+   <div class="panel">
+    <h3>Supabase সংযোগ ও নিরাপত্তা</h3>
+    <p>প্রজেক্ট URL এবং Publishable Key এই ব্রাউজার অ্যাপে বসাতে হবে। Service-role key কখনো এখানে বা GitHub-এ দেবেন না।</p>
+    <label>Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label>
+    <label>Publishable Key<textarea id="sbKey" rows="3" placeholder="sb_publishable_... অথবা anon key"></textarea></label>
+    <button id="saveConfig">সংযোগ সেটিংস সংরক্ষণ ও রিলোড</button>
+    <p class="note">এই সেটিংস ব্রাউজারের localStorage-এ থাকবে। Supabase RLS-ই প্রকৃত নিরাপত্তা নিয়ন্ত্রণ করবে।</p>
+    <a href="schema.sql" target="_blank">ডেটাবেজ SQL স্কিমা খুলুন</a>
+   </div>
+  </section>
  </main>
 </div>
+
 <script src="admin.js"></script>
-</body></html>
+</body>
+</html>
