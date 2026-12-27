@@ -4,8 +4,29 @@ const cfg=()=>({url:localStorage.getItem('ward4_sb_url')||'',key:localStorage.ge
 function setupClient(){const c=cfg();if(!c.url||!c.key){$('setupNotice').textContent='প্রথমে সেটিংস বিভাগে Supabase Project URL ও anon/publishable key যোগ করুন, তারপর SQL স্কিমা চালান।';$('setupNotice').classList.remove('hidden');return false;}sb=window.supabase.createClient(c.url,c.key);return true;}
 function showApp(user){sessionUser=user;$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('whoami').textContent=user.email||user.id;loadRole();}
 function msg(el,s){$(el).textContent=s;}
-async function loadRole(){const {data,error}=await sb.from('admin_profiles').select('role,display_name').eq('user_id',sessionUser.id).single();if(error||!data){alert('আপনার অ্যাকাউন্টে অ্যাডমিন অনুমতি পাওয়া যায়নি। Super Admin-কে যোগাযোগ করুন।');await sb.auth.signOut();location.reload();return;}myRole=data.role;$('adminsNav').classList.toggle('hidden',myRole!=='super_admin');await refreshAll();}
-async function refreshAll(){await loadContent();await loadFeedback();await loadAdmins();$('countContent').textContent=document.querySelectorAll('#contentRows tr').length;$('countFeedback').textContent=document.querySelectorAll('#feedbackRows tr[data-pending="true"]').length;$('countVoters').textContent='সুরক্ষিত';$('countAdmins').textContent=document.querySelectorAll('#adminRows tr').length;}
+async function loadRole(){
+ const {data,error}=await sb
+  .from('admin_profiles')
+  .select('role,display_name')
+  .eq('user_id',sessionUser.id)
+  .single();
+
+ if(error){
+  alert('অ্যাডমিন যাচাইয়ের প্রকৃত ত্রুটি: '+error.message);
+  await sb.auth.signOut();
+  location.reload();
+  return;
+ }
+
+ if(!data){
+  alert('অ্যাডমিন প্রোফাইল পাওয়া যায়নি।');
+  return;
+ }
+
+ myRole=data.role;
+ $('adminsNav').classList.toggle('hidden',myRole!=='super_admin');
+ await refreshAll();
+}async function refreshAll(){await loadContent();await loadFeedback();await loadAdmins();$('countContent').textContent=document.querySelectorAll('#contentRows tr').length;$('countFeedback').textContent=document.querySelectorAll('#feedbackRows tr[data-pending="true"]').length;$('countVoters').textContent='সুরক্ষিত';$('countAdmins').textContent=document.querySelectorAll('#adminRows tr').length;}
 function page(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('pageTitle').textContent=({overview:'ড্যাশবোর্ড',content:'ওয়েবসাইট কনটেন্ট',feedback:'জনমত পর্যালোচনা',voters:'সুরক্ষিত ভোটার নথি',admins:'অ্যাডমিন ব্যবস্থাপনা',backup:'ডেটা এক্সপোর্ট',settings:'সেটআপ ও নিরাপত্তা'})[name];}
 document.querySelectorAll('.navitem').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.go)));
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb&&!setupClient())return;msg('loginMsg','লগইন হচ্ছে...');const {data,error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('loginMsg',error.message);return;}showApp(data.user);});
