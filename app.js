@@ -1,47 +1,19 @@
-// ===================================
+// ===============================================
 // ৪নং ওয়ার্ড নির্বাচনী তথ্যকেন্দ্র
-// Supabase Public Content Loader
-// ===================================
+// Public content + live updates (Supabase)
+// ===============================================
 
-// মোবাইল মেনু
-const menuBtn = document.getElementById('menuBtn');
-const nav = document.getElementById('navLinks');
-
-if (menuBtn && nav) {
-  menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
-  nav.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => nav.classList.remove('open'));
-  });
-}
-
-// ডেমো মতামত ফর্ম
-const feedbackForm = document.getElementById('feedbackForm');
-
-if (feedbackForm) {
-  feedbackForm.addEventListener('submit', e => {
-    e.preventDefault();
-    document.getElementById('formStatus').textContent =
-      'এটি ডেমো ফর্ম। মতামত এখনো সার্ভারে জমা হয়নি।';
-    e.target.reset();
-  });
-}
-
-// Supabase সেটআপ
+// এই দুই মান একবার বসালেই হবে। Publishable key পাবলিক কোডে রাখা যায়;
+// কখনো service_role / secret key ব্যবহার করবেন না।
 const SUPABASE_URL = 'https://rruslowdcuelzouchhyr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_6QIzBUE3gXsV1aABE_-NFQ_9-HbnQk0';
 
-function showMessage(container, message) {
-  if (!container) return;
-  const p = document.createElement('p');
-  p.className = 'muted';
-  p.textContent = message;
-  container.replaceChildren(p);
-}
+const $ = (id) => document.getElementById(id);
 
 function makeElement(tag, className, content) {
   const el = document.createElement(tag);
   if (className) el.className = className;
-  if (content !== undefined) el.textContent = content;
+  if (content !== undefined && content !== null) el.textContent = content;
   return el;
 }
 
@@ -57,46 +29,59 @@ function safeUrl(value) {
 function formatDate(value) {
   if (!value) return '';
   const date = new Date(value);
-  if (isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('bn-BD');
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('bn-BD');
 }
 
-// প্রার্থীর পরিচিতি
-function renderCandidate(item) {
-  const section = document.getElementById('candidate');
+function showMessage(container, message) {
+  if (!container) return;
+  container.replaceChildren(makeElement('p', 'muted', message));
+}
+
+// মোবাইল মেনু
+const menuBtn = $('menuBtn');
+const nav = $('navLinks');
+if (menuBtn && nav) {
+  menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+  nav.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => nav.classList.remove('open'));
+  });
+}
+
+// প্রার্থীর পরিচিতি: candidate বিভাগের প্রতিটি রেকর্ড একটি তথ্য-সারি হিসেবে দেখাবে।
+// Hero-তে থাকা একটিমাত্র Portrait ছবিটি index.html-এ থাকবে।
+function renderCandidate(items) {
+  const section = $('candidate');
   const profile = section?.querySelector('.profile');
   if (!profile) return;
 
   profile.replaceChildren();
 
-  const photo = makeElement('div', 'photo-placeholder');
-  const imageUrl = safeUrl(item.media_url);
-
-  if (imageUrl) {
-    const img = document.createElement('img');
-    img.src = imageUrl;
-    img.alt = item.title || 'প্রার্থীর ছবি';
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'cover';
-    photo.replaceChildren(img);
-  } else {
-    photo.textContent = 'প্রার্থীর ছবি';
-  }
-
   const details = document.createElement('div');
-  details.appendChild(makeElement('h3', '', item.title || 'প্রার্থী পরিচিতি'));
+  details.className = 'candidate-details';
+  details.appendChild(makeElement('h3', '', 'পূর্ণাঙ্গ পরিচিতি'));
 
-  const body = makeElement('p', 'muted', item.body || '');
-  body.style.whiteSpace = 'pre-line';
-  details.appendChild(body);
+  const intro = makeElement(
+    'p',
+    'muted',
+    'মোঃ হানিফ সওদাগরের প্রকাশিত পরিচিতি ও যাচাইকৃত তথ্য।'
+  );
+  details.appendChild(intro);
 
-  profile.append(photo, details);
+  const list = document.createElement('dl');
+  items.forEach((item) => {
+    const row = document.createElement('div');
+    row.append(
+      makeElement('dt', '', item.title || 'অন্যান্য তথ্য'),
+      makeElement('dd', '', item.body || '')
+    );
+    list.appendChild(row);
+  });
 
-  const heading = section.querySelector('.section-head h2');
-  if (heading && item.title) heading.textContent = item.title;
+  if (items.length) details.appendChild(list);
+  else showMessage(details, 'প্রার্থীর পরিচিতির তথ্য এখনো প্রকাশ করা হয়নি।');
+
+  profile.appendChild(details);
 }
-
 
 // ইশতেহার ও প্রতিশ্রুতি
 function renderCards(items) {
@@ -104,7 +89,6 @@ function renderCards(items) {
   if (!container) return;
 
   container.replaceChildren();
-
   if (!items.length) {
     showMessage(container, 'এখনো কোনো ইশতেহার বা প্রতিশ্রুতি প্রকাশ করা হয়নি।');
     return;
@@ -114,90 +98,90 @@ function renderCards(items) {
     const card = makeElement('article', 'card');
     card.appendChild(makeElement('span', '', String(index + 1).padStart(2, '0')));
     card.appendChild(makeElement('h3', '', item.title || 'শিরোনাম নেই'));
-
     const body = makeElement('p', '', item.body || '');
     body.style.whiteSpace = 'pre-line';
     card.appendChild(body);
 
-    container.appendChild(card);
-  });
-}
-
-
-
-// নির্বাচনী নোটিশ
-function renderNotices(items) {
-  const section = document.getElementById('notices');
-  if (!section) return;
-
-  const oldContent = section.querySelector('.empty');
-  const container = document.createElement('div');
-  container.className = 'notice-list';
-
-  if (!items.length) {
-    container.appendChild(makeElement('b', '', 'এখনো কোনো নোটিশ প্রকাশ করা হয়নি'));
-    container.appendChild(makeElement('p', '', 'নতুন নোটিশ প্রকাশিত হলে এখানে দেখা যাবে।'));
-  } else {
-    items.forEach(item => {
-      const card = makeElement('article', 'card');
-      card.appendChild(makeElement('h3', '', item.title || 'নোটিশ'));
-
-      const body = makeElement('p', '', item.body || '');
-      body.style.whiteSpace = 'pre-line';
-      card.appendChild(body);
-
-      const date = formatDate(item.created_at);
-      if (date) card.appendChild(makeElement('small', 'muted', 'প্রকাশের তারিখ: ' + date));
-
-      const url = safeUrl(item.media_url);
-      if (url) {
-        const link = document.createElement('a');
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'নথি / PDF দেখুন';
-        card.appendChild(link);
-      }
-
-      container.appendChild(card);
-    });
-  }
-
-  if (oldContent) oldContent.replaceWith(container);
-  else section.appendChild(container);
-}
-
-// ছবি, ভিডিও ও প্রচারসামগ্রী
-function renderGallery(galleryItems, campaignItems) {
-  const section = document.getElementById('gallery');
-  const container = section?.querySelector('.gallery');
-  if (!container) return;
-
-  container.replaceChildren();
-  const items = [...galleryItems, ...campaignItems];
-
-  if (!items.length) {
-    showMessage(container, 'এখনো কোনো ছবি, ভিডিও বা প্রচারসামগ্রী প্রকাশ করা হয়নি।');
-    return;
-  }
-
-  items.forEach(item => {
-    const card = makeElement('div', 'gallery-item');
-    card.appendChild(makeElement('b', '', item.title || 'মিডিয়া'));
-
-    const body = makeElement('p', 'small', item.body || '');
-    body.style.whiteSpace = 'pre-line';
-    card.appendChild(body);
-
     const url = safeUrl(item.media_url);
-
     if (url) {
       const link = document.createElement('a');
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = 'দেখুন';
+      link.textContent = 'বিস্তারিত / নথি দেখুন';
+      card.appendChild(link);
+    }
+    container.appendChild(card);
+  });
+}
 
+// নোটিশ
+function renderNotices(items) {
+  const section = $('notices');
+  if (!section) return;
+
+  let container = section.querySelector('.notice-list');
+  if (!container) {
+    container = document.createElement('div');
+    container.className = 'notice-list';
+    const old = section.querySelector('.empty');
+    if (old) old.replaceWith(container);
+    else section.appendChild(container);
+  }
+  container.replaceChildren();
+
+  if (!items.length) {
+    container.append(
+      makeElement('b', '', 'এখনো কোনো নোটিশ প্রকাশ করা হয়নি'),
+      makeElement('p', '', 'নতুন নোটিশ প্রকাশিত হলে এখানে দেখা যাবে।')
+    );
+    return;
+  }
+
+  items.forEach((item) => {
+    const card = makeElement('article', 'card');
+    card.appendChild(makeElement('h3', '', item.title || 'নোটিশ'));
+    const body = makeElement('p', '', item.body || '');
+    body.style.whiteSpace = 'pre-line';
+    card.appendChild(body);
+
+    const date = formatDate(item.created_at);
+    if (date) card.appendChild(makeElement('small', 'muted', `প্রকাশের তারিখ: ${date}`));
+
+    const url = safeUrl(item.media_url);
+    if (url) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'নথি / PDF দেখুন';
+      card.appendChild(link);
+    }
+    container.appendChild(card);
+  });
+}
+
+// ছবি, ভিডিও ও প্রচারসামগ্রী
+function renderGallery(galleryItems, campaignItems) {
+  const container = document.querySelector('#gallery .gallery');
+  if (!container) return;
+
+  container.replaceChildren();
+  const items = [...galleryItems, ...campaignItems];
+  if (!items.length) {
+    showMessage(container, 'এখনো কোনো ছবি, ভিডিও বা প্রচারসামগ্রী প্রকাশ করা হয়নি।');
+    return;
+  }
+
+  items.forEach((item) => {
+    const card = makeElement('article', 'gallery-item');
+    card.appendChild(makeElement('b', '', item.title || 'মিডিয়া'));
+    const body = makeElement('p', 'small', item.body || '');
+    body.style.whiteSpace = 'pre-line';
+    card.appendChild(body);
+
+    const url = safeUrl(item.media_url);
+    if (url) {
       if (/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(url)) {
         const img = document.createElement('img');
         img.src = url;
@@ -205,62 +189,87 @@ function renderGallery(galleryItems, campaignItems) {
         img.loading = 'lazy';
         img.style.maxWidth = '100%';
         img.style.height = 'auto';
+        img.style.borderRadius = '10px';
         card.appendChild(img);
       }
-
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'দেখুন';
       card.appendChild(link);
     }
-
     container.appendChild(card);
   });
 }
 
-// Supabase থেকে প্রকাশিত তথ্য লোড
+let publicClient;
+let refreshTimer;
+
 async function loadPublicContent() {
+  if (!publicClient) return;
+
+  const { data, error } = await publicClient
+    .from('site_content')
+    .select('*')
+    .eq('is_published', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('প্রকাশিত কনটেন্ট লোড হয়নি:', error.message);
+    return;
+  }
+
+  const items = data || [];
+  const candidate = items.filter((x) => x.content_type === 'candidate');
+  const manifestos = items.filter((x) => x.content_type === 'manifesto');
+  const promises = items.filter((x) => x.content_type === 'promise');
+  const notices = items.filter((x) => x.content_type === 'notice');
+  const gallery = items.filter((x) => x.content_type === 'gallery');
+  const campaigns = items.filter((x) => x.content_type === 'campaign_material');
+
+  renderCandidate(candidate);
+  renderCards([...manifestos, ...promises]);
+  renderNotices(notices);
+  renderGallery(gallery, campaigns);
+}
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => {
+    loadPublicContent().catch((error) => console.error(error));
+  }, 250);
+}
+
+function startPublicSite() {
   if (!window.supabase) {
     console.error('Supabase লাইব্রেরি লোড হয়নি।');
     return;
   }
-
-  if (!SUPABASE_URL || !SUPABASE_KEY) {
-    console.error('Supabase URL বা Publishable Key পাওয়া যায়নি।');
+  if (!SUPABASE_URL || SUPABASE_KEY.includes('PASTE_YOUR')) {
+    console.error('app.js-এ Supabase Publishable Key বসানো হয়নি।');
     return;
   }
 
-  try {
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+  publicClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  loadPublicContent().catch((error) => console.error(error));
 
-    const { data, error } = await client
-      .from('site_content')
-      .select('*')
-      .eq('is_published', true)
-      .order('created_at', { ascending: false });
+  // Admin Panel থেকে insert/update/delete হলেই public page-এ নতুন তথ্য আনবে।
+  publicClient
+    .channel('ward4-site-content-live')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'site_content' },
+      scheduleRefresh
+    )
+    .subscribe((status) => {
+      console.log('লাইভ আপডেট সংযোগ:', status);
+    });
 
-    if (error) throw error;
-
-    const items = data || [];
-
-    const candidate = items.find(x => x.content_type === 'candidate');
-    const manifestos = items.filter(x => x.content_type === 'manifesto');
-    const promises = items.filter(x => x.content_type === 'promise');
-    const notices = items.filter(x => x.content_type === 'notice');
-    const gallery = items.filter(x => x.content_type === 'gallery');
-    const campaigns = items.filter(x => x.content_type === 'campaign_material');
-
-    if (candidate) renderCandidate(candidate);
-
-    renderCards([...manifestos, ...promises]);
-    renderNotices(notices);
-    renderGallery(gallery, campaigns);
-
-    console.log('প্রকাশিত কনটেন্ট সফলভাবে লোড হয়েছে।');
-
-  } catch (error) {
-    console.error('কনটেন্ট লোড করতে সমস্যা:', error.message);
-  }
+  // কোনো ডিভাইসে ট্যাব আবার সামনে এলে সর্বশেষ তথ্য রিফ্রেশ করবে।
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') scheduleRefresh();
+  });
 }
 
-loadPublicContent();
+startPublicSite();
