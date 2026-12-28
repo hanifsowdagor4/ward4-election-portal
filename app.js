@@ -27,8 +27,8 @@ if (feedbackForm) {
 }
 
 // Supabase সেটআপ
-const SUPABASE_URL = localStorage.getItem('ward4_sb_url');
-const SUPABASE_KEY = localStorage.getItem('ward4_sb_key');
+const SUPABASE_URL = 'https://rruslowdcuelzouchhyr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_6QIzBUE3gXsV1aABE_-NFQ_9-HbnQk0';
 
 function showMessage(container, message) {
   if (!container) return;
