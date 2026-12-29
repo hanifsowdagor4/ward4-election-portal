@@ -125,13 +125,39 @@
    </div>
   </section>
 
-  <section id="page-voters" class="page hidden">
-   <div class="panel">
+
+<section id="page-voters" class="page hidden">
+  <div class="panel">
     <h3>সুরক্ষিত ভোটার নথি</h3>
-    <p>এই অংশটি কেবল আইনগতভাবে অনুমোদিত ও প্রয়োজনীয় প্রশাসনিক ব্যবহারের জন্য। ব্যক্তিগত ভোটার তথ্য প্রকাশ্য সাইটে দেখানো বা প্রচার-টার্গেটিংয়ের জন্য ব্যবহার করা যাবে না।</p>
-    <div class="warning">ভোটার তালিকার ফাইল আপলোড/দেখার ফিচার এই সংস্করণে সক্রিয় করা হয়নি।</div>
-   </div>
-  </section>
+    <p>
+      এই অংশটি শুধুমাত্র অনুমোদিত অ্যাডমিনদের জন্য।
+      ভোটারদের ব্যক্তিগত তথ্য প্রকাশ্যে দেখানো যাবে না।
+    </p>
+
+    <div id="voterDocMsg" class="warning">
+      ভোটার নথির তালিকা লোড হচ্ছে...
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>এলাকা</th>
+            <th>লিঙ্গ</th>
+            <th>ফাইলের নাম</th>
+            <th>অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody id="voterDocumentRows">
+          <tr>
+            <td colspan="4">লোড হচ্ছে...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 
   <section id="page-admins" class="page hidden">
    <div class="panel">
