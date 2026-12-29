@@ -80,6 +80,7 @@ async function moderate(id,status){const {error}=await sb.from('public_feedback'
 async function loadAdmins(){if(myRole!=='super_admin')return;const {data,error}=await sb.from('admin_profiles').select('user_id,role,display_name');$('adminRows').innerHTML=error?'<tr><td colspan="3">অ্যাক্সেস নেই</td></tr>':(data||[]).map(x=>`<tr><td>${esc(x.display_name||'—')}</td><td>${esc(x.role)}</td><td>${esc(x.user_id)}</td></tr>`).join('');}
 async function loadVoterDocuments(){
  const box=$('voterDocumentRows');
+ console.log('VOTER FUNCTION STARTED');
  const notice=$('voterDocMsg');
 
  if(!box || !notice) return;
@@ -94,6 +95,7 @@ async function loadVoterDocuments(){
 
  const {data,error}=await sb
   .from('voter_documents')
+  console.log('VOTER DATA:',data,'ERROR:',error);
   .select('id,area,gender,file_name,storage_path,created_at')
   .order('area')
   .order('gender');
