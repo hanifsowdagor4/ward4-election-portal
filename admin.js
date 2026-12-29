@@ -27,14 +27,15 @@ async function loadRole(){
  $('adminsNav').classList.toggle('hidden',myRole!=='super_admin');
  await refreshAll();
  }
-async function refreshAll(){
+ async function refreshAll(){
  await loadContent();
  await loadFeedback();
  await loadAdmins();
+ await loadVoterDocuments();
 
  $('countContent').textContent=document.querySelectorAll('#contentRows tr').length;
  $('countFeedback').textContent=document.querySelectorAll('#feedbackRows tr[data-pending="true"]').length;
- $('countVoters').textContent='সুরক্ষিত';
+ $('countVoters').textContent=document.querySelectorAll('#voterDocumentRows tr[data-doc]').length;
  $('countAdmins').textContent=document.querySelectorAll('#adminRows tr').length;
 }
 function page(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('pageTitle').textContent=({overview:'ড্যাশবোর্ড',content:'ওয়েবসাইট কনটেন্ট',feedback:'জনমত পর্যালোচনা',voters:'সুরক্ষিত ভোটার নথি',admins:'অ্যাডমিন ব্যবস্থাপনা',backup:'ডেটা এক্সপোর্ট',settings:'সেটআপ ও নিরাপত্তা'})[name];}
