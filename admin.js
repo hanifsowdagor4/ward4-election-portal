@@ -26,6 +26,7 @@ async function loadRole(){
  myRole=data.role;
  $('adminsNav').classList.toggle('hidden',myRole!=='super_admin');
  await refreshAll();
+ }
 async function refreshAll(){
  await loadContent();
  await loadFeedback();
