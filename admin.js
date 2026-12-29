@@ -76,6 +76,75 @@ async function deleteContent(id){if(!confirm('এই কনটেন্ট ম�
 async function loadFeedback(){const {data,error}=await sb.from('public_feedback').select('*').order('created_at',{ascending:false});if(error){$('feedbackRows').innerHTML='<tr><td colspan="5">ডেটাবেজ প্রস্তুত নয়</td></tr>';return;}$('feedbackRows').innerHTML=(data||[]).map(x=>`<tr data-pending="${x.status==='pending'}"><td>${new Date(x.created_at).toLocaleDateString('bn-BD')}</td><td>${esc(x.display_name||'নাম প্রকাশ করেননি')}</td><td>${esc(x.message)}</td><td>${esc(x.status)}</td><td>${x.status==='pending'?`<button data-approve="${x.id}">অনুমোদন</button><button data-reject="${x.id}">প্রত্যাখ্যান</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5">কোনো মতামত নেই</td></tr>';document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>moderate(b.dataset.approve,'approved'));document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>moderate(b.dataset.reject,'rejected'));}
 async function moderate(id,status){const {error}=await sb.from('public_feedback').update({status,reviewed_by:sessionUser.id}).eq('id',id);if(error)alert(error.message);else refreshAll();}
 async function loadAdmins(){if(myRole!=='super_admin')return;const {data,error}=await sb.from('admin_profiles').select('user_id,role,display_name');$('adminRows').innerHTML=error?'<tr><td colspan="3">অ্যাক্সেস নেই</td></tr>':(data||[]).map(x=>`<tr><td>${esc(x.display_name||'—')}</td><td>${esc(x.role)}</td><td>${esc(x.user_id)}</td></tr>`).join('');}
+async function loadVoterDocuments(){
+ const box=$('voterDocumentRows');
+ const notice=$('voterDocMsg');
+
+ if(myRole!=='super_admin' && myRole!=='editor'){
+  notice.textContent='এই নথি দেখার অনুমতি আপনার নেই।';
+  box.innerHTML='';
+  return;
+ }
+
+ notice.textContent='নথি লোড হচ্ছে...';
+
+ const {data,error}=await sb
+  .from('voter_documents')
+  .select('id,area,gender,file_name,storage_path,created_at')
+  .order('area')
+  .order('gender');
+
+ if(error){
+  notice.textContent='নথি লোড করা যায়নি: '+error.message;
+  box.innerHTML='';
+  return;
+ }
+
+ if(!data || data.length===0){
+  notice.textContent='কোনো ভোটার নথি পাওয়া যায়নি।';
+  box.innerHTML='';
+  return;
+ }
+
+ notice.textContent='মোট '+data.length+'টি সুরক্ষিত PDF নথি পাওয়া গেছে।';
+
+ box.innerHTML=data.map(x=>`
+  <tr data-doc="${esc(x.id)}">
+   <td>${esc(x.area)}</td>
+   <td>${esc(x.gender)}</td>
+   <td>${esc(x.file_name)}</td>
+   <td><button type="button" data-view-voter="${esc(x.id)}">দেখুন</button></td>
+  </tr>
+ `).join('');
+
+ box.querySelectorAll('[data-view-voter]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+   const doc=data.find(x=>x.id===button.dataset.viewVoter);
+   if(!doc)return;
+
+   button.disabled=true;
+   button.textContent='খুলছে...';
+
+   try{
+    const {data:link,error}=await sb.storage
+     .from('private-voter-lists')
+     .createSignedUrl(doc.storage_path,120);
+
+    if(error)throw error;
+
+    if(!link?.signedUrl)throw new Error('নিরাপদ লিংক তৈরি হয়নি।');
+
+    window.open(link.signedUrl,'_blank','noopener');
+   }catch(err){
+    alert('PDF খোলা যায়নি: '+err.message);
+   }finally{
+    button.disabled=false;
+    button.textContent='দেখুন';
+   }
+  });
+ });
+}
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('exportBtn').onclick=async()=>{const tables=['site_content','public_feedback','admin_profiles'];const out={exported_at:new Date().toISOString(),tables:{}};for(const t of tables){const {data,error}=await sb.from(t).select('*');if(error){alert('Export error ('+t+'): '+error.message);return;}out.tables[t]=data;}download('ward4-export-'+Date.now()+'.json',JSON.stringify(out,null,2),'application/json');};
 $('csvBtn').onclick=async()=>{const {data,error}=await sb.from('site_content').select('*');if(error){alert(error.message);return;}const cols=['content_type','title','body','media_url','is_published','created_at'];const csv=[cols.join(','),...(data||[]).map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');download('ward4-content.csv','\ufeff'+csv,'text/csv');};
